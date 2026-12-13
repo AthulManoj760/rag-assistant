@@ -1,32 +1,26 @@
 
 from rag.ingestion import extract_text_from_pdf, create_chunks
+from rag.embeddings import EmbeddingModel
 
-# Read the PDF
+# Step 1: Extract PDF text
 pages = extract_text_from_pdf("documents/Sample.pdf")
 
+# Step 2: Create chunks
+chunks = create_chunks(pages, chunk_size=300, overlap=50)
+
 print("Total pages:", len(pages))
-
-# Divide the extracted text into chunks
-chunks = create_chunks(pages, chunk_size=300)
-
 print("Total chunks:", len(chunks))
 
-# Display the first chunk
-if chunks:
-    print("\nFirst chunk:")
-    print(chunks[0])
+# Step 3: Extract text from every chunk
+chunk_texts = [chunk["content"] for chunk in chunks]
 
-test_pages = [{
-    "page": 1,
-    "content": " ".join(["word"] * 700)
-}]
+# Step 4: Generate embeddings
+embedding_model = EmbeddingModel()
 
-test_chunks = create_chunks(test_pages, 300, 50)
+embeddings = embedding_model.generate_embeddings(chunk_texts)
 
-print("\nOverlap verification:")
-
-for chunk in test_chunks:
-    print(
-        "Chunk:", chunk["chunk_id"],
-        "| Words:", len(chunk["content"].split())
-    )
+# Step 5: Display results
+print("\nEmbedding results:")
+print("Total chunks:", len(chunks))
+print("Total embeddings:", len(embeddings))
+print("Dimensions per embedding:", len(embeddings[0]))
